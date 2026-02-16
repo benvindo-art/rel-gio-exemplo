@@ -1,0 +1,1482 @@
+<!doctype html>
+<html lang="pt-BR">
+    <head>
+        <meta charset="UTF-8" />
+        <meta
+            name="viewport"
+            content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"
+        />
+        <title>Temporizador Inteligente</title>
+        <link
+            rel="stylesheet"
+            href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+        />
+        <style>
+            :root {
+                --primary: #4361ee;
+                --primary-dark: #3a56d4;
+                --secondary: #7209b7;
+                --success: #4cc9f0;
+                --danger: #f72585;
+                --warning: #f8961e;
+                --light: #f8f9fa;
+                --dark: #212529;
+                --gray: #6c757d;
+                --bg-color: #0a0a0a;
+                --card-bg: #1a1a1a;
+                --border-color: #333;
+            }
+
+            * {
+                margin: 0;
+                padding: 0;
+                box-sizing: border-box;
+                -webkit-tap-highlight-color: transparent;
+            }
+
+            body {
+                font-family:
+                    "Segoe UI",
+                    system-ui,
+                    -apple-system,
+                    sans-serif;
+                background-color: var(--bg-color);
+                color: var(--light);
+                min-height: 100vh;
+                padding: 0;
+                overflow-x: hidden;
+            }
+
+            .container {
+                max-width: 100%;
+                margin: 0 auto;
+                padding: 20px 15px 80px;
+            }
+
+            /* Header */
+            header {
+                text-align: center;
+                margin-bottom: 25px;
+                padding-top: 10px;
+            }
+
+            .logo {
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                gap: 12px;
+                margin-bottom: 8px;
+            }
+
+            .logo i {
+                font-size: 2.2rem;
+                color: var(--success);
+            }
+
+            h1 {
+                font-size: 1.8rem;
+                background: linear-gradient(
+                    90deg,
+                    var(--primary),
+                    var(--success)
+                );
+                -webkit-background-clip: text;
+                background-clip: text;
+                color: transparent;
+                font-weight: 700;
+            }
+
+            .subtitle {
+                color: var(--gray);
+                font-size: 0.95rem;
+                margin-bottom: 10px;
+            }
+
+            /* Timer Display */
+            .timer-display-container {
+                background: linear-gradient(135deg, var(--card-bg), #222);
+                border-radius: 20px;
+                padding: 25px 20px;
+                margin-bottom: 25px;
+                box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+                border: 1px solid var(--border-color);
+                text-align: center;
+            }
+
+            .current-timer-label {
+                font-size: 1rem;
+                color: var(--success);
+                margin-bottom: 8px;
+                font-weight: 600;
+            }
+
+            .timer-display {
+                font-size: 3.5rem;
+                font-weight: 700;
+                font-variant-numeric: tabular-nums;
+                color: var(--light);
+                margin-bottom: 5px;
+                text-shadow: 0 0 10px rgba(67, 97, 238, 0.3);
+                letter-spacing: 2px;
+            }
+
+            .timer-status {
+                font-size: 1rem;
+                color: var(--gray);
+                font-weight: 600;
+            }
+
+            .timer-status.active {
+                color: var(--success);
+            }
+
+            .timer-status.paused {
+                color: var(--warning);
+            }
+
+            /* Timer Controls */
+            .timer-controls {
+                display: grid;
+                grid-template-columns: repeat(3, 1fr);
+                gap: 12px;
+                margin-bottom: 30px;
+            }
+
+            .timer-btn {
+                background-color: var(--primary);
+                color: white;
+                border: none;
+                border-radius: 12px;
+                padding: 18px 10px;
+                font-size: 1.1rem;
+                font-weight: 600;
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                justify-content: center;
+                gap: 8px;
+                cursor: pointer;
+                transition: all 0.2s ease;
+                box-shadow: 0 4px 10px rgba(67, 97, 238, 0.2);
+            }
+
+            .timer-btn:hover,
+            .timer-btn:active {
+                transform: translateY(-3px);
+                background-color: var(--primary-dark);
+            }
+
+            .timer-btn:active {
+                transform: translateY(-1px);
+            }
+
+            .timer-btn i {
+                font-size: 1.5rem;
+            }
+
+            .timer-btn.start {
+                background-color: var(--success);
+            }
+
+            .timer-btn.pause {
+                background-color: var(--warning);
+            }
+
+            .timer-btn.reset {
+                background-color: var(--danger);
+            }
+
+            /* Timer Setup */
+            .timer-setup {
+                background-color: var(--card-bg);
+                border-radius: 20px;
+                padding: 25px 20px;
+                margin-bottom: 30px;
+                box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+                border: 1px solid var(--border-color);
+            }
+
+            .section-title {
+                display: flex;
+                align-items: center;
+                gap: 10px;
+                margin-bottom: 20px;
+                font-size: 1.2rem;
+                color: var(--light);
+            }
+
+            .section-title i {
+                color: var(--primary);
+            }
+
+            .time-inputs {
+                display: grid;
+                grid-template-columns: repeat(3, 1fr);
+                gap: 15px;
+                margin-bottom: 25px;
+            }
+
+            .input-group {
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+            }
+
+            .input-group label {
+                font-size: 0.9rem;
+                color: var(--gray);
+                margin-bottom: 8px;
+                font-weight: 500;
+            }
+
+            .number-input {
+                width: 100%;
+                background-color: rgba(255, 255, 255, 0.05);
+                border: 2px solid var(--border-color);
+                border-radius: 10px;
+                color: var(--light);
+                font-size: 1.8rem;
+                font-weight: 700;
+                text-align: center;
+                padding: 12px 5px;
+                font-variant-numeric: tabular-nums;
+            }
+
+            .number-input:focus {
+                outline: none;
+                border-color: var(--primary);
+            }
+
+            /* Label Input */
+            .label-input-container {
+                margin-bottom: 20px;
+            }
+
+            .label-input-container label {
+                display: block;
+                margin-bottom: 8px;
+                font-size: 0.95rem;
+                color: var(--light);
+                font-weight: 500;
+            }
+
+            .label-input {
+                width: 100%;
+                background-color: rgba(255, 255, 255, 0.05);
+                border: 2px solid var(--border-color);
+                border-radius: 10px;
+                color: var(--light);
+                font-size: 1rem;
+                padding: 15px;
+                transition: all 0.2s;
+            }
+
+            .label-input:focus {
+                outline: none;
+                border-color: var(--primary);
+            }
+
+            .label-input::placeholder {
+                color: var(--gray);
+            }
+
+            /* Set Timer Button */
+            .set-timer-btn {
+                width: 100%;
+                background: linear-gradient(
+                    90deg,
+                    var(--secondary),
+                    var(--primary)
+                );
+                color: white;
+                border: none;
+                border-radius: 12px;
+                padding: 18px;
+                font-size: 1.1rem;
+                font-weight: 600;
+                cursor: pointer;
+                transition: all 0.2s ease;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                gap: 10px;
+                box-shadow: 0 4px 15px rgba(114, 9, 183, 0.3);
+            }
+
+            .set-timer-btn:hover,
+            .set-timer-btn:active {
+                transform: translateY(-3px);
+                box-shadow: 0 6px 20px rgba(114, 9, 183, 0.4);
+            }
+
+            /* Saved Timers */
+            .saved-timers-container {
+                background-color: var(--card-bg);
+                border-radius: 20px;
+                padding: 25px 20px;
+                margin-bottom: 30px;
+                box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+                border: 1px solid var(--border-color);
+            }
+
+            .saved-timers-list {
+                max-height: 300px;
+                overflow-y: auto;
+                padding-right: 5px;
+            }
+
+            .saved-timer {
+                background-color: rgba(255, 255, 255, 0.03);
+                border-radius: 12px;
+                padding: 15px;
+                margin-bottom: 12px;
+                border-left: 4px solid var(--primary);
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                transition: all 0.2s;
+            }
+
+            .saved-timer:hover {
+                background-color: rgba(255, 255, 255, 0.05);
+            }
+
+            .saved-timer.active {
+                border-left-color: var(--success);
+                background-color: rgba(76, 201, 240, 0.05);
+            }
+
+            .saved-timer-info {
+                flex: 1;
+            }
+
+            .saved-timer-label {
+                font-weight: 600;
+                margin-bottom: 5px;
+                color: var(--light);
+            }
+
+            .saved-timer-time {
+                font-size: 0.9rem;
+                color: var(--gray);
+                font-variant-numeric: tabular-nums;
+            }
+
+            .saved-timer-actions {
+                display: flex;
+                gap: 8px;
+            }
+
+            .saved-timer-btn {
+                background-color: rgba(255, 255, 255, 0.1);
+                border: none;
+                border-radius: 8px;
+                width: 40px;
+                height: 40px;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                color: var(--light);
+                cursor: pointer;
+                transition: all 0.2s;
+            }
+
+            .saved-timer-btn:hover {
+                background-color: rgba(255, 255, 255, 0.15);
+            }
+
+            .saved-timer-btn.start {
+                color: var(--success);
+            }
+
+            .saved-timer-btn.delete {
+                color: var(--danger);
+            }
+
+            .empty-message {
+                text-align: center;
+                color: var(--gray);
+                padding: 30px 10px;
+                font-style: italic;
+            }
+
+            /* Alarm Sound Selector */
+            .sound-selector {
+                margin-top: 20px;
+                margin-bottom: 25px;
+            }
+
+            .sound-selector label {
+                display: block;
+                margin-bottom: 10px;
+                font-size: 0.95rem;
+                color: var(--light);
+                font-weight: 500;
+            }
+
+            .sound-options {
+                display: grid;
+                grid-template-columns: repeat(3, 1fr);
+                gap: 10px;
+            }
+
+            .sound-option {
+                background-color: rgba(255, 255, 255, 0.05);
+                border: 2px solid var(--border-color);
+                border-radius: 10px;
+                padding: 12px 5px;
+                text-align: center;
+                cursor: pointer;
+                transition: all 0.2s;
+                font-size: 0.9rem;
+            }
+
+            .sound-option:hover {
+                background-color: rgba(255, 255, 255, 0.08);
+            }
+
+            .sound-option.selected {
+                background-color: rgba(67, 97, 238, 0.2);
+                border-color: var(--primary);
+                color: var(--primary);
+                font-weight: 600;
+            }
+
+            /* Notification */
+            .notification {
+                position: fixed;
+                top: 20px;
+                left: 50%;
+                transform: translateX(-50%) translateY(-100px);
+                background-color: var(--success);
+                color: white;
+                padding: 15px 25px;
+                border-radius: 12px;
+                box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+                z-index: 1000;
+                font-weight: 600;
+                text-align: center;
+                transition: transform 0.3s ease;
+                max-width: 90%;
+            }
+
+            .notification.show {
+                transform: translateX(-50%) translateY(0);
+            }
+
+            /* Alarm Modal */
+            .alarm-modal {
+                position: fixed;
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: 100%;
+                background-color: rgba(0, 0, 0, 0.85);
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                justify-content: center;
+                z-index: 2000;
+                opacity: 0;
+                visibility: hidden;
+                transition:
+                    opacity 0.3s,
+                    visibility 0.3s;
+            }
+
+            .alarm-modal.active {
+                opacity: 1;
+                visibility: visible;
+            }
+
+            .alarm-content {
+                background: linear-gradient(135deg, var(--card-bg), #222);
+                border-radius: 25px;
+                padding: 30px;
+                text-align: center;
+                max-width: 90%;
+                width: 400px;
+                box-shadow: 0 15px 40px rgba(0, 0, 0, 0.5);
+                border: 2px solid var(--primary);
+                animation: pulse 2s infinite;
+            }
+
+            @keyframes pulse {
+                0% {
+                    box-shadow: 0 0 0 0 rgba(247, 37, 133, 0.7);
+                }
+                70% {
+                    box-shadow: 0 0 0 20px rgba(247, 37, 133, 0);
+                }
+                100% {
+                    box-shadow: 0 0 0 0 rgba(247, 37, 133, 0);
+                }
+            }
+
+            .alarm-icon {
+                font-size: 4rem;
+                color: var(--danger);
+                margin-bottom: 20px;
+                animation: shake 0.5s infinite alternate;
+            }
+
+            @keyframes shake {
+                from {
+                    transform: rotate(-10deg);
+                }
+                to {
+                    transform: rotate(10deg);
+                }
+            }
+
+            .alarm-title {
+                font-size: 1.8rem;
+                margin-bottom: 15px;
+                color: var(--light);
+            }
+
+            .alarm-message {
+                font-size: 1.2rem;
+                margin-bottom: 25px;
+                color: var(--success);
+                font-weight: 600;
+            }
+
+            .alarm-timer-label {
+                font-size: 1rem;
+                color: var(--gray);
+                margin-bottom: 10px;
+            }
+
+            .stop-alarm-btn {
+                background-color: var(--danger);
+                color: white;
+                border: none;
+                border-radius: 12px;
+                padding: 18px 30px;
+                font-size: 1.2rem;
+                font-weight: 700;
+                cursor: pointer;
+                transition: all 0.2s;
+                width: 100%;
+                margin-top: 15px;
+            }
+
+            .stop-alarm-btn:hover {
+                background-color: #e11575;
+                transform: scale(1.05);
+            }
+
+            /* Footer */
+            footer {
+                text-align: center;
+                padding: 20px 0;
+                color: var(--gray);
+                font-size: 0.85rem;
+            }
+
+            /* Responsive */
+            @media (max-width: 480px) {
+                .timer-display {
+                    font-size: 2.8rem;
+                }
+
+                .timer-controls {
+                    grid-template-columns: repeat(3, 1fr);
+                }
+
+                .time-inputs {
+                    grid-template-columns: repeat(3, 1fr);
+                }
+
+                .sound-options {
+                    grid-template-columns: repeat(2, 1fr);
+                }
+            }
+
+            @media (max-width: 350px) {
+                .timer-display {
+                    font-size: 2.2rem;
+                }
+
+                .timer-btn {
+                    padding: 15px 5px;
+                    font-size: 1rem;
+                }
+
+                .number-input {
+                    font-size: 1.5rem;
+                    padding: 10px 5px;
+                }
+            }
+
+            /* Scrollbar */
+            ::-webkit-scrollbar {
+                width: 8px;
+            }
+
+            ::-webkit-scrollbar-track {
+                background: rgba(255, 255, 255, 0.05);
+                border-radius: 10px;
+            }
+
+            ::-webkit-scrollbar-thumb {
+                background: var(--primary);
+                border-radius: 10px;
+            }
+
+            ::-webkit-scrollbar-thumb:hover {
+                background: var(--primary-dark);
+            }
+        </style>
+    </head>
+    <body>
+        <div class="container">
+            <header>
+                <div class="logo">
+                    <i class="fas fa-clock"></i>
+                    <h1>Temporizador Inteligente</h1>
+                </div>
+                <p class="subtitle">
+                    Configure alertas com legendas personalizadas
+                </p>
+            </header>
+
+            <main>
+                <!-- Timer Display -->
+                <section class="timer-display-container">
+                    <div class="current-timer-label" id="currentLabel">
+                        Sem temporizador ativo
+                    </div>
+                    <div class="timer-display" id="timerDisplay">00:00:00</div>
+                    <div class="timer-status" id="timerStatus">
+                        Pronto para iniciar
+                    </div>
+                </section>
+
+                <!-- Timer Controls -->
+                <section class="timer-controls">
+                    <button class="timer-btn start" id="startBtn">
+                        <i class="fas fa-play"></i>
+                        <span>Iniciar</span>
+                    </button>
+                    <button class="timer-btn pause" id="pauseBtn">
+                        <i class="fas fa-pause"></i>
+                        <span>Pausar</span>
+                    </button>
+                    <button class="timer-btn reset" id="resetBtn">
+                        <i class="fas fa-redo"></i>
+                        <span>Resetar</span>
+                    </button>
+                </section>
+
+                <!-- Timer Setup -->
+                <section class="timer-setup">
+                    <h2 class="section-title">
+                        <i class="fas fa-cog"></i>
+                        <span>Configurar Temporizador</span>
+                    </h2>
+
+                    <div class="time-inputs">
+                        <div class="input-group">
+                            <label>Horas</label>
+                            <input
+                                type="number"
+                                min="0"
+                                max="23"
+                                value="0"
+                                class="number-input"
+                                id="hoursInput"
+                            />
+                        </div>
+
+                        <div class="input-group">
+                            <label>Minutos</label>
+                            <input
+                                type="number"
+                                min="0"
+                                max="59"
+                                value="5"
+                                class="number-input"
+                                id="minutesInput"
+                            />
+                        </div>
+
+                        <div class="input-group">
+                            <label>Segundos</label>
+                            <input
+                                type="number"
+                                min="0"
+                                max="59"
+                                value="0"
+                                class="number-input"
+                                id="secondsInput"
+                            />
+                        </div>
+                    </div>
+
+                    <div class="label-input-container">
+                        <label for="timerLabel"
+                            >Legenda do Temporizador (opcional)</label
+                        >
+                        <input
+                            type="text"
+                            class="label-input"
+                            id="timerLabel"
+                            placeholder="Ex: Tempo de estudo, Intervalo, Cozinhar arroz..."
+                        />
+                    </div>
+
+                    <div class="sound-selector">
+                        <label>Som do Alarme</label>
+                        <div class="sound-options">
+                            <div
+                                class="sound-option selected"
+                                data-sound="bell"
+                            >
+                                <i class="fas fa-bell"></i> Sino
+                            </div>
+                            <div class="sound-option" data-sound="beep">
+                                <i class="fas fa-wave-square"></i> Bip
+                            </div>
+                            <div class="sound-option" data-sound="chime">
+                                <i class="fas fa-music"></i> Melodia
+                            </div>
+                        </div>
+                    </div>
+
+                    <button class="set-timer-btn" id="setTimerBtn">
+                        <i class="fas fa-save"></i>
+                        <span>Salvar e Ativar Temporizador</span>
+                    </button>
+                </section>
+
+                <!-- Saved Timers -->
+                <section class="saved-timers-container">
+                    <h2 class="section-title">
+                        <i class="fas fa-history"></i>
+                        <span>Temporizadores Salvos</span>
+                    </h2>
+
+                    <div class="saved-timers-list" id="savedTimersList">
+                        <!-- Temporizadores salvos aparecerão aqui -->
+                    </div>
+                </section>
+            </main>
+
+            <footer>
+                <p>
+                    Temporizador Inteligente &copy; 2025 - Toque o alarme quando
+                    o tempo acabar!
+                </p>
+            </footer>
+        </div>
+
+        <!-- Notification -->
+        <div class="notification" id="notification">
+            Temporizador salvo com sucesso!
+        </div>
+
+        <!-- Alarm Modal -->
+        <div class="alarm-modal" id="alarmModal">
+            <div class="alarm-content">
+                <div class="alarm-icon">
+                    <i class="fas fa-bell"></i>
+                </div>
+                <h2 class="alarm-title">Tempo Esgotado!</h2>
+                <div class="alarm-message" id="alarmMessage">
+                    Temporizador concluído!
+                </div>
+                <div class="alarm-timer-label" id="alarmTimerLabel">
+                    Legenda: Sem legenda
+                </div>
+                <button class="stop-alarm-btn" id="stopAlarmBtn">
+                    <i class="fas fa-stop-circle"></i> Parar Alarme
+                </button>
+            </div>
+        </div>
+
+        <script>
+            // Elementos DOM
+            const timerDisplay = document.getElementById("timerDisplay");
+            const timerStatus = document.getElementById("timerStatus");
+            const currentLabel = document.getElementById("currentLabel");
+            const startBtn = document.getElementById("startBtn");
+            const pauseBtn = document.getElementById("pauseBtn");
+            const resetBtn = document.getElementById("resetBtn");
+            const hoursInput = document.getElementById("hoursInput");
+            const minutesInput = document.getElementById("minutesInput");
+            const secondsInput = document.getElementById("secondsInput");
+            const timerLabel = document.getElementById("timerLabel");
+            const setTimerBtn = document.getElementById("setTimerBtn");
+            const savedTimersList = document.getElementById("savedTimersList");
+            const notification = document.getElementById("notification");
+            const alarmModal = document.getElementById("alarmModal");
+            const alarmMessage = document.getElementById("alarmMessage");
+            const alarmTimerLabel = document.getElementById("alarmTimerLabel");
+            const stopAlarmBtn = document.getElementById("stopAlarmBtn");
+            const soundOptions = document.querySelectorAll(".sound-option");
+
+            // Variáveis de estado
+            let timer = null;
+            let remainingTime = 0; // em segundos
+            let isRunning = false;
+            let currentTimerLabel = "";
+            let selectedSound = "bell";
+            let alarmAudio = null;
+            let savedTimers =
+                JSON.parse(localStorage.getItem("savedTimers")) || [];
+
+            // Inicializar
+            function init() {
+                updateTimerDisplay();
+                renderSavedTimers();
+                setupEventListeners();
+                loadLastUsedTimer();
+            }
+
+            // Configurar event listeners
+            function setupEventListeners() {
+                startBtn.addEventListener("click", startTimer);
+                pauseBtn.addEventListener("click", pauseTimer);
+                resetBtn.addEventListener("click", resetTimer);
+                setTimerBtn.addEventListener("click", saveTimer);
+                stopAlarmBtn.addEventListener("click", stopAlarm);
+
+                // Validar inputs numéricos
+                [hoursInput, minutesInput, secondsInput].forEach(input => {
+                    input.addEventListener("change", validateTimeInput);
+                    input.addEventListener("input", validateTimeInput);
+                });
+
+                // Seleção de som
+                soundOptions.forEach(option => {
+                    option.addEventListener("click", () => {
+                        soundOptions.forEach(opt =>
+                            opt.classList.remove("selected")
+                        );
+                        option.classList.add("selected");
+                        selectedSound = option.getAttribute("data-sound");
+                    });
+                });
+
+                // Permitir apenas números nos inputs
+                [hoursInput, minutesInput, secondsInput].forEach(input => {
+                    input.addEventListener("keypress", e => {
+                        if (!/[0-9]/.test(e.key)) {
+                            e.preventDefault();
+                        }
+                    });
+                });
+            }
+
+            // Validar inputs de tempo
+            function validateTimeInput(e) {
+                const input = e.target;
+                let value = parseInt(input.value) || 0;
+
+                if (input.id === "hoursInput") {
+                    if (value > 23) input.value = 23;
+                    if (value < 0) input.value = 0;
+                } else {
+                    if (value > 59) input.value = 59;
+                    if (value < 0) input.value = 0;
+                }
+            }
+
+            // Carregar último temporizador usado
+            function loadLastUsedTimer() {
+                const lastTimer = JSON.parse(localStorage.getItem("lastTimer"));
+                if (lastTimer) {
+                    hoursInput.value = lastTimer.hours;
+                    minutesInput.value = lastTimer.minutes;
+                    secondsInput.value = lastTimer.seconds;
+                    timerLabel.value = lastTimer.label || "";
+                }
+            }
+
+            // Salvar temporizador atual como último usado
+            function saveLastUsedTimer() {
+                const lastTimer = {
+                    hours: hoursInput.value,
+                    minutes: minutesInput.value,
+                    seconds: secondsInput.value,
+                    label: timerLabel.value
+                };
+                localStorage.setItem("lastTimer", JSON.stringify(lastTimer));
+            }
+
+            // Salvar temporizador
+            function saveTimer() {
+                const hours = parseInt(hoursInput.value) || 0;
+                const minutes = parseInt(minutesInput.value) || 0;
+                const seconds = parseInt(secondsInput.value) || 0;
+                const label = timerLabel.value.trim();
+
+                // Verificar se o tempo é válido
+                if (hours === 0 && minutes === 0 && seconds === 0) {
+                    showNotification(
+                        "Defina um tempo maior que zero!",
+                        "warning"
+                    );
+                    return;
+                }
+
+                // Calcular o tempo total em segundos
+                const totalSeconds = hours * 3600 + minutes * 60 + seconds;
+
+                // Salvar como último usado
+                saveLastUsedTimer();
+
+                // Adicionar à lista de temporizadores salvos
+                const timerData = {
+                    id: Date.now(),
+                    label: label || `Temporizador ${savedTimers.length + 1}`,
+                    hours,
+                    minutes,
+                    seconds,
+                    totalSeconds,
+                    sound: selectedSound,
+                    createdAt: new Date().toISOString()
+                };
+
+                savedTimers.unshift(timerData);
+                localStorage.setItem(
+                    "savedTimers",
+                    JSON.stringify(savedTimers)
+                );
+
+                // Atualizar a lista
+                renderSavedTimers();
+
+                // Configurar e iniciar o temporizador
+                setTimer(totalSeconds, label || timerData.label);
+
+                showNotification("Temporizador salvo e ativado!");
+            }
+
+            // Configurar temporizador
+            function setTimer(totalSeconds, label) {
+                // Parar temporizador atual se estiver rodando
+                if (timer) {
+                    clearInterval(timer);
+                }
+
+                // Configurar estado
+                remainingTime = totalSeconds;
+                currentTimerLabel = label;
+                isRunning = false;
+
+                // Atualizar display
+                updateTimerDisplay();
+                currentLabel.textContent = label;
+                timerStatus.textContent = "Pronto para iniciar";
+                timerStatus.className = "timer-status";
+
+                // Habilitar/desabilitar botões
+                startBtn.disabled = false;
+                pauseBtn.disabled = true;
+            }
+
+            // Iniciar temporizador
+            function startTimer() {
+                if (remainingTime <= 0) {
+                    showNotification("Defina um tempo primeiro!", "warning");
+                    return;
+                }
+
+                if (!isRunning) {
+                    isRunning = true;
+                    timerStatus.textContent = "Executando...";
+                    timerStatus.className = "timer-status active";
+
+                    // Desabilitar botão de iniciar, habilitar pausar
+                    startBtn.disabled = true;
+                    pauseBtn.disabled = false;
+
+                    // Iniciar contagem regressiva
+                    timer = setInterval(() => {
+                        remainingTime--;
+                        updateTimerDisplay();
+
+                        // Verificar se o tempo acabou
+                        if (remainingTime <= 0) {
+                            clearInterval(timer);
+                            timerFinished();
+                        }
+                    }, 1000);
+                }
+            }
+
+            // Pausar temporizador
+            function pauseTimer() {
+                if (isRunning) {
+                    isRunning = false;
+                    clearInterval(timer);
+                    timerStatus.textContent = "Pausado";
+                    timerStatus.className = "timer-status paused";
+
+                    // Habilitar botão de iniciar, desabilitar pausar
+                    startBtn.disabled = false;
+                    pauseBtn.disabled = true;
+                }
+            }
+
+            // Resetar temporizador
+            function resetTimer() {
+                // Parar temporizador
+                if (timer) {
+                    clearInterval(timer);
+                    timer = null;
+                }
+
+                isRunning = false;
+
+                // Resetar para o tempo original (se disponível)
+                const currentTimer = savedTimers.find(
+                    t => t.label === currentTimerLabel
+                );
+                if (currentTimer) {
+                    remainingTime = currentTimer.totalSeconds;
+                } else {
+                    // Se não encontrar, usar os valores dos inputs
+                    const hours = parseInt(hoursInput.value) || 0;
+                    const minutes = parseInt(minutesInput.value) || 0;
+                    const seconds = parseInt(secondsInput.value) || 0;
+                    remainingTime = hours * 3600 + minutes * 60 + seconds;
+                }
+
+                // Atualizar display
+                updateTimerDisplay();
+                timerStatus.textContent = "Resetado";
+                timerStatus.className = "timer-status";
+
+                // Habilitar/desabilitar botões
+                startBtn.disabled = false;
+                pauseBtn.disabled = true;
+            }
+
+            // Quando o temporizador terminar
+            function timerFinished() {
+                isRunning = false;
+                timerStatus.textContent = "Concluído!";
+                timerStatus.className = "timer-status";
+
+                // Habilitar/desabilitar botões
+                startBtn.disabled = true;
+                pauseBtn.disabled = true;
+
+                // Tocar alarme
+                playAlarm();
+
+                // Mostrar modal de alarme
+                alarmMessage.textContent = currentTimerLabel;
+                alarmTimerLabel.textContent = `Legenda: ${currentTimerLabel}`;
+                alarmModal.classList.add("active");
+
+                // Vibrar se for suportado
+                if (navigator.vibrate) {
+                    navigator.vibrate([200, 100, 200, 100, 200, 100, 500]);
+                }
+            }
+
+            // Parar alarme
+            function stopAlarm() {
+                // Parar som
+                if (alarmAudio) {
+                    alarmAudio.pause();
+                    alarmAudio.currentTime = 0;
+                }
+
+                // Fechar modal
+                alarmModal.classList.remove("active");
+
+                // Parar vibração
+                if (navigator.vibrate) {
+                    navigator.vibrate(0);
+                }
+            }
+
+            // Tocar som do alarme
+            function playAlarm() {
+                // Parar qualquer som anterior
+                if (alarmAudio) {
+                    alarmAudio.pause();
+                }
+
+                // Criar elemento de áudio com o som selecionado
+                alarmAudio = new Audio();
+
+                // Configurar fonte de áudio baseada na seleção
+                let audioSource = "";
+                switch (selectedSound) {
+                    case "beep":
+                        // Criar som de bip sintético
+                        createBeepSound();
+                        return;
+                    case "chime":
+                        // Melodia simples
+                        createChimeSound();
+                        return;
+                    case "bell":
+                    default:
+                        // Sino (usando oscilador de áudio)
+                        createBellSound();
+                        return;
+                }
+            }
+
+            // Criar som de bip sintético
+            function createBeepSound() {
+                const context = new (window.AudioContext ||
+                    window.webkitAudioContext)();
+                const oscillator = context.createOscillator();
+                const gainNode = context.createGain();
+
+                oscillator.connect(gainNode);
+                gainNode.connect(context.destination);
+
+                oscillator.frequency.value = 800;
+                oscillator.type = "sine";
+
+                // Configurar envelope
+                gainNode.gain.setValueAtTime(0, context.currentTime);
+                gainNode.gain.linearRampToValueAtTime(
+                    0.5,
+                    context.currentTime + 0.1
+                );
+                gainNode.gain.exponentialRampToValueAtTime(
+                    0.01,
+                    context.currentTime + 0.3
+                );
+
+                oscillator.start(context.currentTime);
+                oscillator.stop(context.currentTime + 0.3);
+
+                // Repetir o som a cada 0.5 segundos
+                const repeatInterval = setInterval(() => {
+                    if (!alarmModal.classList.contains("active")) {
+                        clearInterval(repeatInterval);
+                        return;
+                    }
+
+                    const newOscillator = context.createOscillator();
+                    const newGainNode = context.createGain();
+
+                    newOscillator.connect(newGainNode);
+                    newGainNode.connect(context.destination);
+
+                    newOscillator.frequency.value = 800;
+                    newOscillator.type = "sine";
+
+                    newGainNode.gain.setValueAtTime(0, context.currentTime);
+                    newGainNode.gain.linearRampToValueAtTime(
+                        0.5,
+                        context.currentTime + 0.1
+                    );
+                    newGainNode.gain.exponentialRampToValueAtTime(
+                        0.01,
+                        context.currentTime + 0.3
+                    );
+
+                    newOscillator.start(context.currentTime);
+                    newOscillator.stop(context.currentTime + 0.3);
+                }, 500);
+
+                // Limpar intervalo quando o alarme for parado
+                stopAlarmBtn.addEventListener(
+                    "click",
+                    () => {
+                        clearInterval(repeatInterval);
+                    },
+                    { once: true }
+                );
+            }
+
+            // Criar som de sino sintético
+            function createBellSound() {
+                const context = new (window.AudioContext ||
+                    window.webkitAudioContext)();
+
+                // Função para tocar um sino
+                function playBell() {
+                    const oscillator = context.createOscillator();
+                    const gainNode = context.createGain();
+
+                    oscillator.connect(gainNode);
+                    gainNode.connect(context.destination);
+
+                    oscillator.frequency.setValueAtTime(
+                        800,
+                        context.currentTime
+                    );
+                    oscillator.frequency.exponentialRampToValueAtTime(
+                        400,
+                        context.currentTime + 1
+                    );
+                    oscillator.type = "sine";
+
+                    gainNode.gain.setValueAtTime(0, context.currentTime);
+                    gainNode.gain.linearRampToValueAtTime(
+                        0.5,
+                        context.currentTime + 0.1
+                    );
+                    gainNode.gain.exponentialRampToValueAtTime(
+                        0.01,
+                        context.currentTime + 1
+                    );
+
+                    oscillator.start(context.currentTime);
+                    oscillator.stop(context.currentTime + 1);
+                }
+
+                // Tocar o sino imediatamente
+                playBell();
+
+                // Repetir a cada 2 segundos
+                const repeatInterval = setInterval(() => {
+                    if (!alarmModal.classList.contains("active")) {
+                        clearInterval(repeatInterval);
+                        return;
+                    }
+                    playBell();
+                }, 2000);
+
+                // Limpar intervalo quando o alarme for parado
+                stopAlarmBtn.addEventListener(
+                    "click",
+                    () => {
+                        clearInterval(repeatInterval);
+                    },
+                    { once: true }
+                );
+            }
+
+            // Criar som de melodia simples
+            function createChimeSound() {
+                const context = new (window.AudioContext ||
+                    window.webkitAudioContext)();
+
+                // Notas da melodia (frequências em Hz)
+                const notes = [523.25, 659.25, 783.99, 1046.5]; // C5, E5, G5, C6
+
+                // Tocar sequência de notas
+                function playSequence() {
+                    notes.forEach((note, index) => {
+                        setTimeout(() => {
+                            const oscillator = context.createOscillator();
+                            const gainNode = context.createGain();
+
+                            oscillator.connect(gainNode);
+                            gainNode.connect(context.destination);
+
+                            oscillator.frequency.value = note;
+                            oscillator.type = "sine";
+
+                            gainNode.gain.setValueAtTime(
+                                0,
+                                context.currentTime
+                            );
+                            gainNode.gain.linearRampToValueAtTime(
+                                0.3,
+                                context.currentTime + 0.1
+                            );
+                            gainNode.gain.exponentialRampToValueAtTime(
+                                0.01,
+                                context.currentTime + 0.5
+                            );
+
+                            oscillator.start(context.currentTime);
+                            oscillator.stop(context.currentTime + 0.5);
+                        }, index * 300);
+                    });
+                }
+
+                // Tocar a sequência imediatamente
+                playSequence();
+
+                // Repetir a cada 3 segundos
+                const repeatInterval = setInterval(() => {
+                    if (!alarmModal.classList.contains("active")) {
+                        clearInterval(repeatInterval);
+                        return;
+                    }
+                    playSequence();
+                }, 3000);
+
+                // Limpar intervalo quando o alarme for parado
+                stopAlarmBtn.addEventListener(
+                    "click",
+                    () => {
+                        clearInterval(repeatInterval);
+                    },
+                    { once: true }
+                );
+            }
+
+            // Atualizar display do temporizador
+            function updateTimerDisplay() {
+                const hours = Math.floor(remainingTime / 3600);
+                const minutes = Math.floor((remainingTime % 3600) / 60);
+                const seconds = remainingTime % 60;
+
+                // Formatar com dois dígitos
+                const formattedHours = hours.toString().padStart(2, "0");
+                const formattedMinutes = minutes.toString().padStart(2, "0");
+                const formattedSeconds = seconds.toString().padStart(2, "0");
+
+                timerDisplay.textContent = `${formattedHours}:${formattedMinutes}:${formattedSeconds}`;
+            }
+
+            // Renderizar temporizadores salvos
+            function renderSavedTimers() {
+                if (savedTimers.length === 0) {
+                    savedTimersList.innerHTML = `
+                    <div class="empty-message">
+                        <i class="fas fa-clock" style="font-size: 2rem; margin-bottom: 10px; color: var(--gray);"></i>
+                        <p>Nenhum temporizador salvo ainda.</p>
+                        <p>Configure um temporizador acima para salvá-lo.</p>
+                    </div>
+                `;
+                    return;
+                }
+
+                savedTimersList.innerHTML = savedTimers
+                    .map(
+                        timer => `
+                <div class="saved-timer ${
+                    timer.label === currentTimerLabel && remainingTime > 0
+                        ? "active"
+                        : ""
+                }" data-id="${timer.id}">
+                    <div class="saved-timer-info">
+                        <div class="saved-timer-label">${timer.label}</div>
+                        <div class="saved-timer-time">${timer.hours
+                            .toString()
+                            .padStart(2, "0")}:${timer.minutes
+                            .toString()
+                            .padStart(2, "0")}:${timer.seconds
+                            .toString()
+                            .padStart(2, "0")}</div>
+                    </div>
+                    <div class="saved-timer-actions">
+                        <button class="saved-timer-btn start" title="Usar este temporizador">
+                            <i class="fas fa-play"></i>
+                        </button>
+                        <button class="saved-timer-btn delete" title="Excluir temporizador">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </div>
+                </div>
+            `
+                    )
+                    .join("");
+
+                // Adicionar event listeners aos botões
+                document
+                    .querySelectorAll(".saved-timer-btn.start")
+                    .forEach(btn => {
+                        btn.addEventListener("click", e => {
+                            const timerId = parseInt(
+                                e.target
+                                    .closest(".saved-timer")
+                                    .getAttribute("data-id")
+                            );
+                            useSavedTimer(timerId);
+                        });
+                    });
+
+                document
+                    .querySelectorAll(".saved-timer-btn.delete")
+                    .forEach(btn => {
+                        btn.addEventListener("click", e => {
+                            const timerId = parseInt(
+                                e.target
+                                    .closest(".saved-timer")
+                                    .getAttribute("data-id")
+                            );
+                            deleteSavedTimer(timerId);
+                        });
+                    });
+            }
+
+            // Usar temporizador salvo
+            function useSavedTimer(id) {
+                const timerData = savedTimers.find(t => t.id === id);
+                if (!timerData) return;
+
+                // Preencher inputs
+                hoursInput.value = timerData.hours;
+                minutesInput.value = timerData.minutes;
+                secondsInput.value = timerData.seconds;
+                timerLabel.value = timerData.label;
+
+                // Selecionar som
+                soundOptions.forEach(opt => {
+                    opt.classList.remove("selected");
+                    if (opt.getAttribute("data-sound") === timerData.sound) {
+                        opt.classList.add("selected");
+                        selectedSound = timerData.sound;
+                    }
+                });
+
+                // Configurar temporizador
+                setTimer(timerData.totalSeconds, timerData.label);
+
+                showNotification(
+                    `Temporizador "${timerData.label}" carregado!`
+                );
+            }
+
+            // Excluir temporizador salvo
+            function deleteSavedTimer(id) {
+                if (
+                    confirm("Tem certeza que deseja excluir este temporizador?")
+                ) {
+                    savedTimers = savedTimers.filter(t => t.id !== id);
+                    localStorage.setItem(
+                        "savedTimers",
+                        JSON.stringify(savedTimers)
+                    );
+                    renderSavedTimers();
+                    showNotification("Temporizador excluído!", "warning");
+                }
+            }
+
+            // Mostrar notificação
+            function showNotification(message, type = "success") {
+                notification.textContent = message;
+
+                // Cor baseada no tipo
+                if (type === "warning") {
+                    notification.style.backgroundColor = "var(--warning)";
+                } else if (type === "error") {
+                    notification.style.backgroundColor = "var(--danger)";
+                } else {
+                    notification.style.backgroundColor = "var(--success)";
+                }
+
+                notification.classList.add("show");
+
+                setTimeout(() => {
+                    notification.classList.remove("show");
+                }, 3000);
+            }
+
+            // Inicializar aplicativo quando a página carregar
+            document.addEventListener("DOMContentLoaded", init);
+
+            // Configurar Service Worker para funcionamento offline (opcional)
+            if ("serviceWorker" in navigator) {
+                window.addEventListener("load", () => {
+                    navigator.serviceWorker.register("/sw.js").catch(error => {
+                        console.log(
+                            "Service Worker registration failed:",
+                            error
+                        );
+                    });
+                });
+            }
+        </script>
+    </body>
+</html>
